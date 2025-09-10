@@ -1,0 +1,39 @@
+-- Cria um novo banco de dados chamado MercadoDB se ele ainda não existir
+IF NOT EXISTS (SELECT * FROM sys.databases WHERE name = 'ScrapingDB')
+BEGIN
+    CREATE DATABASE ScrapingDB;
+END
+GO
+
+-- Muda o contexto para usar o banco de dados que acabamos de criar
+USE ScrapingDB;
+GO
+
+-- Cria a tabela 'Livros' para armazenar os dados do scraping
+
+IF NOT EXISTS (SELECT * FROM sysobjects WHERE name='Livros' and xtype='U')
+BEGIN
+    CREATE TABLE Livros (
+        LivroID INT IDENTITY(1,1) PRIMARY KEY, -- Chave primária que se auto-incrementa
+        Titulo NVARCHAR(255) NOT NULL,         -- NVARCHAR é bom para caracteres especiais
+        Preco DECIMAL(10, 2),                   -- DECIMAL é ideal para valores monetários
+        Avaliacao INT,
+        Data_Coleta DATE
+    );
+END
+GO
+
+PRINT 'Banco de dados e tabela prontos para receber os dados.';
+-------------------------------------------------------------------------------------------------------------
+
+-- Permite que o usuário se conecte ao banco de dados
+GRANT CONNECT TO web_scraping;
+GO
+
+-- Adiciona o usuário à role que permite LER dados de qualquer tabela
+ALTER ROLE db_datareader ADD MEMBER web_scraping;
+GO
+
+-- Adiciona o usuário à role que permite ESCREVER/INSERIR dados em qualquer tabela
+ALTER ROLE db_datawriter ADD MEMBER web_scraping;
+GO
